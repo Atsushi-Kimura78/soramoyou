@@ -92,7 +92,15 @@ internal fun parseForecast(json: String, isDay: Boolean): JmaResult {
         val mins = a1?.optJSONArray("tempsMin")
         val maxs = a1?.optJSONArray("tempsMax")
         if (defs != null && codes != null) {
+            val today = LocalDate.now(ZoneId.of("Asia/Tokyo"))
             for (i in 0 until defs.length()) {
+                // 週間予報は前日から始まることがあるため、今日より前は除外する
+                val date = try {
+                    LocalDate.parse(defs.optString(i).take(10))
+                } catch (e: Exception) {
+                    null
+                }
+                if (date != null && date.isBefore(today)) continue
                 val c = codes.strAt(i)?.toIntOrNull() ?: continue
                 daily.add(
                     DailyForecast(
